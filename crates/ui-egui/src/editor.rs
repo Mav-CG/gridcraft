@@ -631,6 +631,17 @@ mod tests {
     use super::*;
 
     #[test]
+    fn column_completion_folds_uppercase_sharp_s() {
+        let mut s = gridcraft_engine::Session::new();
+        s.new_workbook();
+        s.execute("range.setValues", serde_json::json!({"range": "A1", "values": [["STRAẞENBAHN"]]})).unwrap();
+
+        let sheet = s.doc().unwrap().wb.active().unwrap();
+        assert_eq!(column_completion(sheet, CellRef::new(1, 0), "straß"), Some("STRAẞENBAHN".into()),);
+        assert_eq!(completion_rest("STRAẞENBAHN", "straß"), Some("ENBAHN"));
+    }
+
+    #[test]
     fn point_mode() {
         let mut e = EditState::new(1, 0, CellRef::new(0, 0), "=SUM(".into(), true, false);
         assert!(e.can_point());
